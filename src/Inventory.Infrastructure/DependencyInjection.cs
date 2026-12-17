@@ -1,5 +1,7 @@
-using Inventory.Application.Abstractions;
-using Inventory.Application.Services;
+using Inventory.Application.Interfaces;
+using Inventory.Application.Interfaces.Repositories;
+using Inventory.Application.Services.Implementation;
+using Inventory.Application.Services.Interfaces;
 using Inventory.Infrastructure.Persistence;
 using Inventory.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;

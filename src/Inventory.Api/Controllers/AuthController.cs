@@ -1,5 +1,5 @@
 using Inventory.Application.Dtos;
-using Inventory.Application.Services;
+using Inventory.Application.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

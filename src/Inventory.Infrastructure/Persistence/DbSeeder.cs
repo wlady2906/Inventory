@@ -1,4 +1,4 @@
-using Inventory.Application.Abstractions;
+using Inventory.Application.Interfaces;
 using Inventory.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 

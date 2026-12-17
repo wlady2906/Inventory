@@ -1,6 +1,6 @@
 using System.Text;
 using Inventory.Api.Middleware;
-using Inventory.Application.Abstractions;
+using Inventory.Application.Interfaces;
 using Inventory.Domain.Entities;
 using Inventory.Infrastructure;
 using Inventory.Infrastructure.Persistence;
@@ -69,7 +69,7 @@ try
         {
             Title = "Inventory API",
             Version = "v1",
-            Description = "API REST de inventario de productos. Usa POST /api/auth/login y luego el botón Authorize."
+            Description = "API REST de inventario de productos. Usa POST /api/auth/login y luego el botón Authorize. Todos los métodos requieren de autenticación."
         });
 
         var xml = Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml");
