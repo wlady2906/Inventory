@@ -53,7 +53,7 @@ public class ProductService(IProductRepository products, ISupplierRepository sup
         var product = new Product
         {
             Name = request.Name.Trim(),
-            Description = request.Description?.Trim(),
+            Description = request.Description.Trim(),
             Sku = request.Sku.Trim().ToUpperInvariant(),
             CreatedAtUtc = DateTime.UtcNow,
             Offers = request.Offers.Select(ToEntity).ToList()
@@ -72,7 +72,7 @@ public class ProductService(IProductRepository products, ISupplierRepository sup
         await ValidateAsync(request, id, ct);
 
         product.Name = request.Name.Trim();
-        product.Description = request.Description?.Trim();
+        product.Description = request.Description.Trim();
         product.Sku = request.Sku.Trim().ToUpperInvariant();
         product.UpdatedAtUtc = DateTime.UtcNow;
 
@@ -149,9 +149,45 @@ public class ProductService(IProductRepository products, ISupplierRepository sup
 public interface ISupplierService
 {
     Task<IReadOnlyList<SupplierDto>> ListAsync(CancellationToken ct);
+    Task<SupplierDto> GetAsync(int id, CancellationToken ct);
+    Task<SupplierDto> CreateAsync(SaveSupplierRequest request, CancellationToken ct);
+    Task<SupplierDto> UpdateAsync(int id, SaveSupplierRequest request, CancellationToken ct);
 }
 
-public class SupplierService(ISupplierRepository suppliers) : ISupplierService
+public class SupplierService(ISupplierRepository suppliers, IUnitOfWork uow) : ISupplierService
 {
+    public async Task<SupplierDto> CreateAsync(SaveSupplierRequest request, CancellationToken ct)
+    {
+        if (await suppliers.SupplierExistsByNameAsync(request.Name, null, ct))
+            throw new ConflictException($"Ya existe un proveedor con el nombre '{request.Name}'.");
+
+        var supplier = new Supplier
+        {
+            Name = request.Name.Trim(),
+        };
+
+        suppliers.Add(supplier);
+        await uow.SaveChangesAsync(ct);
+        return await GetAsync(supplier.Id, ct);
+    }
+
+    public async Task<SupplierDto> GetAsync(int id, CancellationToken ct) =>
+        await suppliers.GetDtoAsync(id, ct) ?? throw new NotFoundException($"No existe el proveedor con id {id}.");
+
     public Task<IReadOnlyList<SupplierDto>> ListAsync(CancellationToken ct) => suppliers.ListAsync(ct);
+
+    
+    public async Task<SupplierDto> UpdateAsync(int id, SaveSupplierRequest request, CancellationToken ct)
+    {
+        if (await suppliers.SupplierExistsByNameAsync(request.Name, id, ct))
+            throw new ConflictException($"Ya existe un proveedor con el nombre '{request.Name}'.");
+
+        var supplier = await suppliers.GetForUpdateAsync(id, ct) 
+            ?? throw new NotFoundException($"No existe el proveedor con id {id}.");
+
+        supplier.Name = request.Name.Trim();
+
+        await uow.SaveChangesAsync(ct);
+        return await GetAsync(supplier.Id, ct);
+    }
 }

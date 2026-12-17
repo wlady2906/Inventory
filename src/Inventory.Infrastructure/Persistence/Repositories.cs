@@ -25,11 +25,11 @@ public class ProductRepository(AppDbContext db) : IProductRepository
         if (!string.IsNullOrWhiteSpace(q.Search))
         {
             var term = q.Search.Trim();
-            query = query.Where(p => p.Name.Contains(term) || p.Sku.Contains(term));
+            query = query.Where(p => p.Name.Contains(term) || p.Sku.Contains(term) || p.Description.Contains(term));
         }
 
-        if (q.SupplierId is { } supplierId)
-            query = query.Where(p => p.Offers.Any(o => o.SupplierId == supplierId));
+        if (q.SupplierId is not null && q.SupplierId > 0)
+            query = query.Where(p => p.Offers.Any(o => o.SupplierId == q.SupplierId));
 
         query = (q.SortBy?.ToLowerInvariant(), q.Desc) switch
         {
@@ -45,21 +45,25 @@ public class ProductRepository(AppDbContext db) : IProductRepository
 
         // Una sola consulta con proyección: no traemos columnas ni entidades que la pantalla no usa.
         // AsSplitQuery evita la explosión cartesiana al cargar las ofertas de cada producto.
-        var items = await query
+        var itemsDto = await query
             .Skip((q.Page - 1) * q.PageSize)
             .Take(q.PageSize)
-            .Select(p => new
-            {
-                p.Id, p.Name, p.Description, p.Sku, p.CreatedAtUtc, p.UpdatedAtUtc,
-                Offers = p.Offers.OrderBy(o => o.Supplier.Name).ThenBy(o => o.LotNumber)
+            .Select(p => ToDto(
+                p.Id, 
+                p.Name, 
+                p.Description, 
+                p.Sku, 
+                p.CreatedAtUtc, 
+                p.UpdatedAtUtc,
+                p.Offers
+                    .Where(o => q.SupplierId == null || o.SupplierId == q.SupplierId).OrderBy(o => o.Supplier.Name).ThenBy(o => o.LotNumber)
                     .Select(o => new ProductOfferDto(o.Id, o.SupplierId, o.Supplier.Name, o.LotNumber, o.Price, o.Stock))
                     .ToList()
-            })
+            ))
             .AsSplitQuery()
             .ToListAsync(ct);
 
-        var dtos = items.Select(p => ToDto(p.Id, p.Name, p.Description, p.Sku, p.CreatedAtUtc, p.UpdatedAtUtc, p.Offers)).ToList();
-        return new PagedResult<ProductDto>(dtos, total, q.Page, q.PageSize);
+        return new PagedResult<ProductDto>(itemsDto, total, q.Page, q.PageSize);
     }
 
     public Task<bool> SkuExistsAsync(string sku, int? excludeId, CancellationToken ct) =>
@@ -74,7 +78,7 @@ public class ProductRepository(AppDbContext db) : IProductRepository
             .Select(o => new ProductOfferDto(o.Id, o.SupplierId, o.Supplier.Name, o.LotNumber, o.Price, o.Stock))
             .ToList());
 
-    private static ProductDto ToDto(int id, string name, string? description, string sku,
+    private static ProductDto ToDto(int id, string name, string description, string sku,
         DateTime createdAt, DateTime? updatedAt, List<ProductOfferDto> offers) =>
         new(id, name, description, sku, createdAt, updatedAt,
             offers.Sum(o => o.Stock),
@@ -95,6 +99,23 @@ public class SupplierRepository(AppDbContext db) : ISupplierRepository
         var found = await db.Suppliers.Where(s => wanted.Contains(s.Id)).Select(s => s.Id).ToListAsync(ct);
         return found.ToHashSet();
     }
+
+    public async Task<SupplierDto?> GetDtoAsync(int id, CancellationToken ct)
+    {
+        var supplier = await db.Suppliers.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+        return supplier is null ? null : new SupplierDto(supplier.Id, supplier.Name);
+    }
+
+    public void Add(Supplier supplier) =>
+        db.Suppliers.Add(supplier);
+
+    public Task<Supplier?> GetForUpdateAsync(int id, CancellationToken ct) =>
+        db.Suppliers.FirstOrDefaultAsync(s => s.Id == id, ct);
+
+    public Task<bool> SupplierExistsByNameAsync(string name, int? excludeId, CancellationToken ct)
+        => db.Suppliers.AnyAsync(p => p.Name == name && (excludeId == null || p.Id != excludeId), ct);
+    
 }
 
 public class UserRepository(AppDbContext db) : IUserRepository

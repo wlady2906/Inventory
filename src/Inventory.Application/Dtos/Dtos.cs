@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace Inventory.Application.Dtos;
 
 public record LoginRequest(
-    [property: Required, StringLength(50)] string Username,
-    [property: Required, StringLength(100)] string Password);
+    [Required, StringLength(50)] string Username,
+    [Required, StringLength(100)] string Password);
 
 public record LoginResponse(string Token, DateTime ExpiresAtUtc, string Username, string FullName, string Role);
 
@@ -15,7 +15,7 @@ public record ProductOfferDto(int Id, int SupplierId, string SupplierName, strin
 public record ProductDto(
     int Id,
     string Name,
-    string? Description,
+    string Description,
     string Sku,
     DateTime CreatedAtUtc,
     DateTime? UpdatedAtUtc,
@@ -46,13 +46,20 @@ public class SaveProductRequest
     public string Name { get; set; } = string.Empty;
 
     [StringLength(500)]
-    public string? Description { get; set; }
+    public string Description { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El SKU es obligatorio."), StringLength(50)]
     public string Sku { get; set; } = string.Empty;
 
     [MinLength(1, ErrorMessage = "El producto debe tener al menos una oferta de proveedor.")]
     public List<OfferRequest> Offers { get; set; } = new();
+}
+
+/// <summary>Se usa tanto para crear como para actualizar un proveedor.</summary>
+public class SaveSupplierRequest
+{
+    [Required(ErrorMessage = "El nombre es obligatorio."), StringLength(150)]
+    public string Name { get; set; } = string.Empty;
 }
 
 public class ProductQuery
