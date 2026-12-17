@@ -1,14 +1,12 @@
-# Inventory API (.NET 8)
+# Inventory API (.NET 10.0)
 
-API REST de inventario de productos. Un mismo producto puede tener varias **ofertas**: una por combinación proveedor + lote, cada una con su precio y stock.
+API REST de inventario de productos. 
+Un mismo producto puede tener varias **Lista de precios**: una por combinación proveedor + lote, cada una con su precio y stock.
 
 ## Requisitos
-- .NET SDK 8
-- SQL Server (local o Docker)
+- .NET SDK 10.0 o superior
+- SQL Server (local)
 
-```bash
-docker run -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Your_password123' -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest
-```
 
 ## Ejecutar
 ```bash
@@ -19,7 +17,7 @@ dotnet run --project src/Inventory.Api
 ```
 Swagger: `https://localhost:<puerto>/swagger`
 
-Al arrancar se crea la base `InventoryDb` y se siembran datos:
+Al arrancar se crea la base `InventoryDb` y se siembran (Seed) datos:
 
 | Usuario | Clave      | Rol   |
 |---------|------------|-------|
@@ -50,6 +48,7 @@ En producción: variable de entorno `Jwt__Key` o user-secrets.
 | PUT | `/api/products/{id}` | Admin |
 | DELETE | `/api/products/{id}` | Admin |
 | GET | `/api/suppliers` | Autenticado |
+| POST | `/api/suppliers` | Admin |
 
 ## Arquitectura y decisiones
 - **Capas** (Clean Architecture simplificada): `Domain` (entidades) ← `Application` (casos de uso, DTOs, interfaces) ← `Infrastructure` (EF Core, JWT, BCrypt) ← `Api` (controladores, middleware). Las dependencias apuntan hacia adentro.
@@ -59,7 +58,3 @@ En producción: variable de entorno `Jwt__Key` o user-secrets.
 - **Seguridad**: JWT con validación de emisor, audiencia, firma y expiración; contraseñas con BCrypt; mismo error ante usuario inexistente o clave errónea; escritura restringida al rol Admin; CORS limitado a los orígenes de `Cors:AllowedOrigins` (Angular en `http://localhost:4200`).
 - **Errores y logs**: `ExceptionHandlingMiddleware` convierte excepciones de negocio (404/409/400/401) en `ProblemDetails` con mensajes en español y devuelve un `traceId`; los errores inesperados responden 500 genérico y se registran completos con **Serilog** (consola + archivo diario en `logs/`). `UseSerilogRequestLogging` registra cada petición.
 - **Actualización de ofertas**: el PUT sincroniza por (proveedor, lote): actualiza las existentes, agrega las nuevas y elimina las que ya no vienen.
-
-## Pendiente / siguientes pasos
-- Frontend Angular (login con guard + interceptor JWT, CRUD, listado paginado, diseño responsivo).
-- Concurrencia optimista (`RowVersion`) y refresh tokens si se requiere.
