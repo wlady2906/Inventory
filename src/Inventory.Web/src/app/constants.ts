@@ -1,4 +1,6 @@
-export const API_URL = 'https://localhost:7039/api';
+import { environment } from "../environments/environment";
+
+export const API_URL = environment.apiUrl;
 
 export const ENDPOINTS = {
   login: `${API_URL}/auth/login`,

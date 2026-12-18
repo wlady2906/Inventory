@@ -35,6 +35,7 @@ export interface Product {
   totalStock: number;
   minPrice: number | null;
   maxPrice: number | null;
+  avgPrice: number | null;
   offers: ProductOffer[];
 }
 

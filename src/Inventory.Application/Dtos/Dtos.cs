@@ -22,6 +22,7 @@ public record ProductDto(
     int TotalStock,
     decimal? MinPrice,
     decimal? MaxPrice,
+    decimal? AvgPrice,
     IReadOnlyList<ProductOfferDto> Offers);
 
 public class OfferRequest

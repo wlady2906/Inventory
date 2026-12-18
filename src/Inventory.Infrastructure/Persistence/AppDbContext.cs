@@ -20,7 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => x.Sku).IsUnique();
             e.HasIndex(x => x.Name);
             e.HasMany(x => x.Offers).WithOne(x => x.Product)
-                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Supplier>(e =>
