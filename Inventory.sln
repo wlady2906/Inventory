@@ -17,7 +17,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{511FFC6F
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Inventory.Tests", "tests\Inventory.Tests\Inventory.Tests.csproj", "{895269AF-800A-4B42-97AB-ECEEC164D0E4}"
 EndProject
-Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "Inventory.Web", "Inventory.Web\Inventory.Web.esproj", "{2EDFD34E-D1D3-E6E4-B565-A8B94E3EEC2A}"
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "Inventory.Web", "src\Inventory.Web\Inventory.Web.esproj", "{2EDFD34E-D1D3-E6E4-B565-A8B94E3EEC2A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
