@@ -1,14 +1,23 @@
 @if (auth.isLoggedIn) {
-  <nav class="navbar">
-    <a routerLink="/products" routerLinkActive="activo">Productos</a>
-    <span class="espacio"></span>
-    <span class="usuario">
-      {{ auth.user()?.fullName }} <small>({{ auth.user()?.role }})</small>
+  <nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+    <a class="navbar-brand" routerLink="/products">Inventory</a>
+
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/products" routerLinkActive="active">Productos</a>
+      </li>
+    </ul>
+
+    <span class="navbar-text me-3">
+      {{ auth.user()?.fullName }}
+      <span class="badge text-bg-secondary">{{ auth.user()?.role }}</span>
     </span>
-    <button type="button" (click)="salir()">Cerrar sesión</button>
+    <button type="button" class="btn-sm btn-styled theme-secondary btn-solid" (click)="salir()">
+      Cerrar sesión
+    </button>
   </nav>
 }
 
-<main class="contenido">
+<main class="container py-4">
   <router-outlet />
 </main>

@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ProductOffer, ProductsApi, SaveProductRequest } from '../services/products-api';
-import { Supplier, SuppliersApi } from '../services/suppliers-api';
-import { FormBuilder, Validators } from '@angular/forms';
+import { SaveSupplierRequest, Supplier, SuppliersApi } from '../services/suppliers-api';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute,Router } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
 
@@ -13,6 +13,7 @@ import { ChangeDetectorRef } from '@angular/core';
 })
 export class ProductForm implements OnInit {
    private fb = inject(FormBuilder);
+   private fbProveedor = inject(FormBuilder);
    private suppliersApi = inject(SuppliersApi);
    private productsApi = inject(ProductsApi);
    private router = inject(Router);
@@ -31,6 +32,55 @@ export class ProductForm implements OnInit {
      sku: ['',[Validators.required, Validators.minLength(5), Validators.maxLength(50)]],
      offers: this.fb.array([this.nuevaListaPrecio()]),
    })
+
+    modalProveedor = signal(true);
+    guardandoProveedor = signal(false);
+    errorProveedor = signal('');
+    private filaProveedor = -1;
+
+    formProveedor = this.fbProveedor.nonNullable.group({
+      name: ['', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.maxLength(150)]
+      }]
+    });
+
+    abrirProveedor(i: number) {
+      this.filaProveedor = i;
+      this.formProveedor.controls.name.reset('');
+      this.errorProveedor.set('');
+      this.modalProveedor.set(true);
+    }
+
+    cerrarProveedor() {
+      this.modalProveedor.set(false);
+    }
+
+    guardarProveedor() {
+      const supplierBody : SaveSupplierRequest = this.formProveedor.getRawValue();
+      if (!supplierBody || this.formProveedor.invalid) {
+        this.formProveedor.markAllAsTouched();
+        return;
+      }
+
+      this.guardandoProveedor.set(true);
+      this.errorProveedor.set('');
+
+      this.suppliersApi.crear(supplierBody).subscribe({
+        next: s => {
+          this.suppliers.update(lista =>
+            [...lista, s].sort((a, b) => a.name.localeCompare(b.name)));
+          this.offers.at(this.filaProveedor)?.controls.supplierId.setValue(s.id);
+          this.guardandoProveedor.set(false);
+          this.modalProveedor.set(false);
+        },
+        error: err => {
+          this.errorProveedor.set(
+            err.error.detail ?? 'No se pudo crear el proveedor');
+          this.guardandoProveedor.set(false);
+        }
+      });
+    }
 
    agregarListaPrecio() {
      this.offers.push(this.nuevaListaPrecio());

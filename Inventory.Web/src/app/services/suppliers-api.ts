@@ -8,9 +8,17 @@ export interface Supplier{
   name: string
 }
 
+export interface SaveSupplierRequest{
+  name: string
+}
+
 @Injectable({ providedIn: 'root' })
 export class SuppliersApi {
   private http = inject(HttpClient);
+
+  crear(supplier: SaveSupplierRequest) {
+     return this.http.post<Supplier>(ENDPOINTS.suppliers, supplier);
+  }
 
   obtener() {
     return this.http.get<Supplier[]>(ENDPOINTS.suppliers);

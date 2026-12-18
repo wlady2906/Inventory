@@ -1,62 +1,127 @@
-<h2>{{ editId() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+<h2 class="h3 mb-3">{{ editId() ? 'Editar producto' : 'Nuevo producto' }}</h2>
 
-<form [formGroup]="form" (ngSubmit)="guardar()">
-  <label>
-    Nombre
-    <input type="text" formControlName="name" />
-    @if (form.controls.name.touched && form.controls.name.invalid) {
-      <small class="error">El nombre es obligatorio (máx. 150 caracteres).</small>
-    }
-  </label>
-
-  <label>
-    SKU
-    <input type="text" formControlName="sku" />
-    @if (form.controls.sku.touched && form.controls.sku.invalid) {
-      <small class="error">El SKU es obligatorio (máx. 50 caracteres).</small>
-    }
-  </label>
-
-  <label>
-    Descripción
-    <textarea formControlName="description" rows="3"></textarea>
-  </label>
-
-  <h3>Lista de precio por proveedor</h3>
-
-  <div formArrayName="offers">
-    @for (o of offers.controls; track o) {
-      <div class="oferta" [formGroupName]="$index">
-        <select formControlName="supplierId">
-          <option [ngValue]="0">Proveedor...</option>
-          @for (s of suppliers(); track s.id) {
-            <option [ngValue]="s.id">{{ s.name }}</option>
-          }
-        </select>
-        <input type="text" formControlName="lotNumber" placeholder="Lote" />
-        <input type="number" formControlName="price" step="0.01" min="0" placeholder="Precio" />
-        <input type="number" formControlName="stock" min="0" placeholder="Stock" />
-        <button type="button" (click)="quitarListaPrecio($index)" [disabled]="offers.length === 1">
-          Quitar
-        </button>
-
-        @if (o.touched && o.invalid) {
-          <small class="error">Revise proveedor, lote, precio (mayor que 0) y stock (0 o más).</small>
-        }
+<form [formGroup]="form" (ngSubmit)="guardar()" class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="name" class="form-label">Nombre</label>
+        <input id="name" type="text" class="form-control" formControlName="name"
+               [class.is-invalid]="form.controls.name.touched && form.controls.name.invalid" />
+        <div class="invalid-feedback">El nombre es obligatorio (2 a 100 caracteres).</div>
       </div>
+
+      <div class="col-md-6">
+        <label for="sku" class="form-label">SKU</label>
+        <input id="sku" type="text" class="form-control" formControlName="sku"
+               [class.is-invalid]="form.controls.sku.touched && form.controls.sku.invalid" />
+        <div class="invalid-feedback">El SKU es obligatorio (5 a 50 caracteres).</div>
+      </div>
+
+      <div class="col-12">
+        <label for="description" class="form-label">Descripción</label>
+        <textarea id="description" class="form-control" rows="3" formControlName="description"
+                  [class.is-invalid]="form.controls.description.invalid"></textarea>
+        <div class="invalid-feedback">Máximo 250 caracteres.</div>
+      </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h3 class="h5 mb-0">Ofertas de proveedores</h3>
+      <button type="button" class="btn btn-styled btn-solid theme-primary" (click)="agregarListaPrecio()">
+        + Agregar lista de precios
+      </button>
+    </div>
+
+    <div formArrayName="offers">
+      @for (o of offers.controls; track o) {
+      <div class="row g-2 align-items-start mb-2" [formGroupName]="$index">
+        <div class="col-2">
+          <div class="input-group input-group-sm">
+            <select class="form-control form-control-sm" formControlName="supplierId"
+                    [class.is-invalid]="o.controls.supplierId.touched && o.controls.supplierId.invalid">
+              <option [ngValue]="0">Proveedor...</option>
+              @for (s of suppliers(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+            <button type="button" class="btn-solid btn-styled theme-primary btn-sm" (click)="abrirProveedor($index)" commandfor="form-proveedor-dialog" command="show-modal" title="Nuevo proveedor">+</button>
+          </div>
+          <div class="invalid-feedback">Seleccione un proveedor.</div>
+        </div>
+
+        <div class="col-2">
+          <input type="text" class="form-control form-control-sm" formControlName="lotNumber" placeholder="Lote"
+                 [class.is-invalid]="o.controls.lotNumber.touched && o.controls.lotNumber.invalid" />
+          <div class="invalid-feedback">Lote obligatorio (2 a 50 caracteres).</div>
+        </div>
+
+        <div class="col-2">
+          <input type="number" class="form-control form-control-sm" formControlName="price"
+                 step="0.01" min="0" placeholder="Precio"
+                 [class.is-invalid]="o.controls.price.touched && o.controls.price.invalid" />
+          <div class="invalid-feedback">Mayor que 0.</div>
+        </div>
+
+        <div class="col-2">
+          <input type="number" class="form-control form-control-sm" formControlName="stock"
+                 min="0" placeholder="Stock"
+                 [class.is-invalid]="o.controls.stock.touched && o.controls.stock.invalid" />
+          <div class="invalid-feedback">0 o más.</div>
+        </div>
+
+        <div class="col-1 col-md-2 d-grid">
+          <button type="button" class="btn btn-styled btn-solid theme-danger btn-sm"
+                  (click)="quitarListaPrecio($index)" [disabled]="offers.length === 1">
+            Quitar
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (error()) {
+    <div class="alert theme-danger mt-3 mb-0">{{ error() }}</div>
     }
   </div>
 
-  <button type="button" (click)="agregarListaPrecio()">+ Agregar lista de precios</button>
-
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
-
-  <div class="acciones">
-    <button type="submit" [disabled]="guardando()">
+  <div class="card-footer d-flex gap-2">
+    <button type="submit" class="btn btn-styled btn-solid theme-primary btn-sm" [disabled]="guardando()">
+      @if (guardando()) {
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      }
       {{ guardando() ? 'Guardando...' : 'Guardar' }}
     </button>
-    <a routerLink="/products">Cancelar</a>
+    <a class="btn btn-styled btn-solid theme-danger btn-sm" routerLink="/products">Cancelar</a>
   </div>
 </form>
+
+@if (modalProveedor()){
+  <dialog class="dialog" id="form-proveedor-dialog" aria-labelledby="form-proveedor-dialog-label">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="form-proveedor-dialog-label">Agregar Proveedor</h1>
+      <button type="button" class="btn-close" commandfor="form-proveedor-dialog" command="close"></button>
+    </div>
+    <form [formGroup]="formProveedor" (ngSubmit)="guardarProveedor()">
+      <div class="dialog-body">
+        <label for="name" class="form-label">Nombre</label>
+        <input id="name" type="text" class="form-control form-control-sm" formControlName="name"
+               [class.is-invalid]="formProveedor.controls.name.touched && formProveedor.controls.name.invalid" />
+        <div class="invalid-feedback">El nombre es obligatorio (2 a 150 caracteres).</div>
+        @if (errorProveedor()) {
+        <div class="alert theme-danger mt-3 mb-0">{{ errorProveedor() }}</div>
+        }
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-solid btn-sm btn-styled theme-secondary" (click)="cerrarProveedor()" commandfor="form-proveedor-dialog" command="close">Cancelar</button>
+        <button type="button" class="btn-solid btn-sm btn-styled theme-primary" [disabled]="guardandoProveedor()" (click)="guardarProveedor()">
+          @if (guardandoProveedor()) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          }
+          Guardar
+        </button>
+      </div>
+    </form>
+  </dialog>
+}
