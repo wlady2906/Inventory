@@ -1,0 +1,62 @@
+<h2>{{ editId() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <label>
+    Nombre
+    <input type="text" formControlName="name" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <small class="error">El nombre es obligatorio (máx. 150 caracteres).</small>
+    }
+  </label>
+
+  <label>
+    SKU
+    <input type="text" formControlName="sku" />
+    @if (form.controls.sku.touched && form.controls.sku.invalid) {
+      <small class="error">El SKU es obligatorio (máx. 50 caracteres).</small>
+    }
+  </label>
+
+  <label>
+    Descripción
+    <textarea formControlName="description" rows="3"></textarea>
+  </label>
+
+  <h3>Lista de precio por proveedor</h3>
+
+  <div formArrayName="offers">
+    @for (o of offers.controls; track o) {
+      <div class="oferta" [formGroupName]="$index">
+        <select formControlName="supplierId">
+          <option [ngValue]="0">Proveedor...</option>
+          @for (s of suppliers(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}</option>
+          }
+        </select>
+        <input type="text" formControlName="lotNumber" placeholder="Lote" />
+        <input type="number" formControlName="price" step="0.01" min="0" placeholder="Precio" />
+        <input type="number" formControlName="stock" min="0" placeholder="Stock" />
+        <button type="button" (click)="quitarListaPrecio($index)" [disabled]="offers.length === 1">
+          Quitar
+        </button>
+
+        @if (o.touched && o.invalid) {
+          <small class="error">Revise proveedor, lote, precio (mayor que 0) y stock (0 o más).</small>
+        }
+      </div>
+    }
+  </div>
+
+  <button type="button" (click)="agregarListaPrecio()">+ Agregar lista de precios</button>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="acciones">
+    <button type="submit" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando...' : 'Guardar' }}
+    </button>
+    <a routerLink="/products">Cancelar</a>
+  </div>
+</form>

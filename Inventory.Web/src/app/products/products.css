@@ -17,3 +17,14 @@ th {
 .error {
   color: #c00;
 }
+
+.orden {
+  cursor: pointer;
+  user-select: none;
+}
+.paginador {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}

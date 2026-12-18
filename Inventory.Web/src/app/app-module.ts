@@ -7,10 +7,10 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './interceptors/auth-interceptor';
 import { Login } from './login/login';
 import { ReactiveFormsModule } from '@angular/forms';
-
+import { ProductForm } from './product-form/product-form';
 
 @NgModule({
-  declarations: [App, Products, Login],
+  declarations: [App, Products, Login, ProductForm],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),

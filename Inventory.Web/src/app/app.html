@@ -1,1 +1,14 @@
-<router-outlet />
+@if (auth.isLoggedIn) {
+  <nav class="navbar">
+    <a routerLink="/products" routerLinkActive="activo">Productos</a>
+    <span class="espacio"></span>
+    <span class="usuario">
+      {{ auth.user()?.fullName }} <small>({{ auth.user()?.role }})</small>
+    </span>
+    <button type="button" (click)="salir()">Cerrar sesión</button>
+  </nav>
+}
+
+<main class="contenido">
+  <router-outlet />
+</main>

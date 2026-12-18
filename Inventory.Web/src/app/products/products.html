@@ -1,38 +1,51 @@
 <h2>Productos</h2>
+<button routerLink="/product-form">Nuevo producto</button>
 
-<input type="text" placeholder="Buscar por nombre o SKU..." (input)="buscar($event)" />
+<input type="text" placeholder="Buscar por nombre o SKU..." (input)="onBuscar($event)" />
 
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
 @if (cargando()) {
-<p>Cargando...</p>
-} @else if (error()) {
-<p class="error">{{ error() }}</p>
-} @else {
+  <p>Cargando...</p>
+}
+
 <table>
   <thead>
     <tr>
-      <th>SKU</th>
-      <th>Nombre</th>
-      <th>Descripción</th>
-      <th>Stock</th>
+      <th class="orden" (click)="ordenar('sku')">SKU {{ icono('sku') }}</th>
+      <th class="orden" (click)="ordenar('name')">Nombre {{ icono('name') }}</th>
+      <th>Stock total</th>
       <th>Precio mín.</th>
       <th>Precio máx.</th>
-      <th>Creado</th>
+      <th class="orden" (click)="ordenar('createdAt')">Creado {{ icono('createdAt') }}</th>
+      <th>Acciones</th>
     </tr>
   </thead>
   <tbody>
-    @for (p of filtrados(); track p.id) {
-    <tr>
-      <td>{{ p.sku }}</td>
-      <td>{{ p.name }}</td>
-      <td>{{ p.description }}</td>
-      <td>{{ p.totalStock }}</td>
-      <td>{{ p.minPrice | currency }}</td>
-      <td>{{ p.maxPrice | currency }}</td>
-      <td>{{ p.createdAtUtc | date:'dd/MM/yyyy' }}</td>
-    </tr>
+    @for (p of products(); track p.id) {
+      <tr>
+        <td>{{ p.sku }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.totalStock }}</td>
+        <td>{{ p.minPrice | currency }}</td>
+        <td>{{ p.maxPrice | currency }}</td>
+        <td>{{ p.createdAtUtc | date:'dd/MM/yyyy' }}</td>
+        <td>
+          <button routerLink="/product-form/{{ p.id }}">Editar</button>
+          <button type="button" (click)="eliminar(p)">Eliminar</button>
+        </td>
+      </tr>
     } @empty {
-    <tr><td colspan="6">Sin resultados</td></tr>
+      @if (!cargando()) {
+        <tr><td colspan="7">Sin resultados</td></tr>
+      }
     }
   </tbody>
 </table>
-}
+
+<div class="paginador">
+  <button (click)="irA(page() - 1)" [disabled]="page() === 1">Anterior</button>
+  <span>Página {{ page() }} de {{ totalPages() }} ({{ total() }} productos)</span>
+  <button (click)="irA(page() + 1)" [disabled]="page() >= totalPages()">Siguiente</button>
+</div>

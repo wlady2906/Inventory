@@ -1,0 +1,26 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  background: #1f2937;
+  color: #fff;
+}
+
+  .navbar a {
+    color: #fff;
+    text-decoration: none;
+  }
+
+    .navbar a.activo {
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+.espacio {
+  flex: 1;
+}
+
+.contenido {
+  padding: 1rem;
+}

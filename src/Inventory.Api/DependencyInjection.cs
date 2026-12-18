@@ -3,6 +3,7 @@ using Inventory.Domain.Entities;
 using Inventory.Infrastructure.Persistence;
 using Inventory.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -45,6 +46,19 @@ namespace Inventory.Api
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.FromSeconds(30),
                         RoleClaimType = System.Security.Claims.ClaimTypes.Role
+                    };
+                    o.Events = new JwtBearerEvents
+                    {
+                        OnForbidden = async ctx =>
+                        {
+                            ctx.Response.StatusCode = 403;
+                            await ctx.Response.WriteAsJsonAsync(new ProblemDetails
+                            {
+                                Status = 403,
+                                Title = "Acceso denegado",
+                                Detail = "No tienes permisos para realizar esta acción."
+                            }, options: null, contentType: "application/problem+json");
+                        }
                     };
                 });
 
