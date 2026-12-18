@@ -84,6 +84,7 @@ namespace Inventory.Infrastructure.Persistence
                 offers.Sum(o => o.Stock),
                 offers.Count == 0 ? null : offers.Min(o => o.Price),
                 offers.Count == 0 ? null : offers.Max(o => o.Price),
+                offers.Count == 0 ? null : offers.Average(o => o.Price),
                 offers);
     }
 }

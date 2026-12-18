@@ -20,26 +20,30 @@
           <th class="text-end">Stock total</th>
           <th class="text-end">Precio mín.</th>
           <th class="text-end">Precio máx.</th>
+          <th class="text-end">PVP.</th>
           <th class="orden" (click)="ordenar('createdAt')">Creado {{ icono('createdAt') }}</th>
           <th class="text-end">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @for (p of products(); track p.id) {
-          <tr>
-            <td>{{ p.sku }}</td>
-            <td>{{ p.name }}</td>
-            <td class="text-end">{{ p.totalStock }}</td>
-            <td class="text-end">{{ p.minPrice | currency }}</td>
-            <td class="text-end">{{ p.maxPrice | currency }}</td>
-            <td>{{ p.createdAtUtc | date:'dd/MM/yyyy' }}</td>
-            <td class="text-end text-nowrap">
-              <a class="theme-primary btn-solid btn-styled btn-sm  me-1"
-                 routerLink="/product-form/{{ p.id }}">Editar</a>
-                <button type="button" class="theme-danger btn-solid btn-styled btn-sm"
-                        (click)="eliminar(p)">Eliminar</button>
-            </td>
-          </tr>
+        <tr [ngClass]="{ 'theme-danger': p.totalStock < 20, 'theme-success': p.totalStock >= 50}">
+          <td>{{ p.sku }}</td>
+          <td>{{ p.name }}</td>
+          <td class="text-end">{{ p.totalStock }}</td>
+          <td class="text-end">{{ p.minPrice | currency }}</td>
+          <td class="text-end">{{ p.maxPrice | currency }}</td>
+          <td class="text-end">{{ p.avgPrice | currency }}</td>
+          <td>{{ p.createdAtUtc | date:'dd/MM/yyyy' }}</td>
+          <td class="text-end text-nowrap">
+            <a class="theme-primary btn-solid btn-styled btn-sm  me-1"
+               routerLink="/product-form/{{ p.id }}">Editar</a>
+            <button type="button" class="theme-danger btn-solid btn-styled btn-sm"
+                    (click)="eliminar(p)">
+              Eliminar
+            </button>
+          </td>
+        </tr>
         } @empty {
           @if (!cargando()) {
             <tr><td colspan="7" class="text-center text-muted py-4">Sin resultados</td></tr>

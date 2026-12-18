@@ -8,9 +8,10 @@ import { authInterceptor } from './interceptors/auth-interceptor';
 import { Login } from './login/login';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ProductForm } from './product-form/product-form';
+import { TestTs } from './test.ts/test.ts';
 
 @NgModule({
-  declarations: [App, Products, Login, ProductForm],
+  declarations: [App, Products, Login, ProductForm, TestTs],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
